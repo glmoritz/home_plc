@@ -10,3 +10,6 @@ fp-info-cache
 # outputs
 */gerbers/
 */production/
+
+# case outputs (regenerate with case/plc_case.py)
+case/build/
