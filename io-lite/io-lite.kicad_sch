@@ -1,0 +1,332 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "a745323b-d699-5c4d-8af8-318f74d6f647")
+	(paper "A4")
+	(title_block
+		(title "home_plc IO-LITE")
+		(rev "0.1")
+	)
+	(lib_symbols)
+	(sheet
+		(at 76.2 76.2)
+		(size 40.64 20.32)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "11ded181-7880-5e51-a16e-0a35dc45b1c9")
+		(property "Sheetname" "Analog inputs"
+			(at 76.2 75.5 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "analog_in.kicad_sch"
+			(at 76.2 97.1 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "io-lite"
+				(path "/a745323b-d699-5c4d-8af8-318f74d6f647"
+					(page "7")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 25.4 76.2)
+		(size 40.64 20.32)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "1774e3fa-086f-5a37-9cc9-ababaa49431b")
+		(property "Sheetname" "Digital outputs"
+			(at 25.4 75.5 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "digital_out.kicad_sch"
+			(at 25.4 97.1 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "io-lite"
+				(path "/a745323b-d699-5c4d-8af8-318f74d6f647"
+					(page "6")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 127 38.1)
+		(size 40.64 20.32)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "2e8b5fb8-8faf-5021-8b38-5e2a738ef641")
+		(property "Sheetname" "Digital inputs"
+			(at 127 37.4 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "digital_in.kicad_sch"
+			(at 127 59 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "io-lite"
+				(path "/a745323b-d699-5c4d-8af8-318f74d6f647"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 25.4 38.1)
+		(size 40.64 20.32)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "366d85af-8c0f-522e-81ff-d327b6d6007f")
+		(property "Sheetname" "Power"
+			(at 25.4 37.4 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "power.kicad_sch"
+			(at 25.4 59 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "io-lite"
+				(path "/a745323b-d699-5c4d-8af8-318f74d6f647"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 76.2 38.1)
+		(size 40.64 20.32)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "54bd9e6d-8f4c-519d-b49e-769b881ccd2c")
+		(property "Sheetname" "Stacking connector and isolators"
+			(at 76.2 37.4 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "barrier.kicad_sch"
+			(at 76.2 59 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "io-lite"
+				(path "/a745323b-d699-5c4d-8af8-318f74d6f647"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 177.8 38.1)
+		(size 40.64 20.32)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "5bf5dc89-1fba-5067-877f-fe8189965dc9")
+		(property "Sheetname" "SPI registers and watchdog"
+			(at 177.8 37.4 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "registers.kicad_sch"
+			(at 177.8 59 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "io-lite"
+				(path "/a745323b-d699-5c4d-8af8-318f74d6f647"
+					(page "5")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 127 76.2)
+		(size 40.64 20.32)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "d71bc684-2666-5af2-8d67-9a9c9c38db6b")
+		(property "Sheetname" "Analog outputs"
+			(at 127 75.5 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "analog_out.kicad_sch"
+			(at 127 97.1 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "io-lite"
+				(path "/a745323b-d699-5c4d-8af8-318f74d6f647"
+					(page "8")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+)

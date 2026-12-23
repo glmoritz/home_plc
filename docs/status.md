@@ -2,6 +2,8 @@
 
 Last updated 2026-11-16. This is the hand-over note for the next session.
 
+2026-12-22: added **IO-LITE**, a simple teaching version of the I/O board (schematic draft, 224 parts with analog, no layout). It has its own note: [io-lite.md](io-lite.md). Everything below is about IO-24.
+
 ## Done
 
 - Architecture: I/O board at the bottom, one of two CPU boards on top, expansion modules beside it. See the [README](../README.md).

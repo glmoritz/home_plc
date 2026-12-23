@@ -1,7 +1,7 @@
 """Generate KiCad schematics from a netlist-style description.
 
 Every pin gets a short wire stub that ends in a global label, a power symbol
-or a no-connect flag. The design is flat: a net name means the same net on every sheet.
+or a no-connect flag, unless the pin is listed as wired and drawn with wire(). The design is flat: a net name means the same net on every sheet.
 """
 import copy
 import math
@@ -46,6 +46,12 @@ class Library:
     def add_custom(self, lib_id, sym):
         self.cache[lib_id] = sym
 
+    def add_from_file(self, path, nickname, names):
+        """Take symbols that another board already put in a shared library file."""
+        for s in find_all(parse(open(path, encoding="utf-8").read()), "symbol"):
+            if s[1] in names:
+                self.cache[nickname + ":" + s[1]] = s
+
     def get(self, lib_id):
         """Return the flattened symbol tree, top-level name not yet prefixed."""
         if lib_id in self.cache:
@@ -74,8 +80,8 @@ class Library:
         s = self.get(lib_id)
         out = []
         for sub in find_all(s, "symbol"):
-            u = int(sub[1].rsplit("_", 2)[1])
-            if u not in (0, unit):
+            u, style = (int(n) for n in sub[1].rsplit("_", 2)[1:])
+            if u not in (0, unit) or style > 1:  # style 2 is the De Morgan drawing of the same pins
                 continue
             for p in find_all(sub, "pin"):
                 at = find(p, "at")
@@ -211,11 +217,18 @@ class Project:
 
 
 def write_library(path, lib, lib_ids):
+    """Update the shared library: replace these symbols in place, append new ones, keep the rest."""
     tree = ["kicad_symbol_lib", ["version", 20251024], ["generator", Q("schgen")],
             ["generator_version", Q("10.0")]]
+    if os.path.exists(path):
+        tree = parse(open(path, encoding="utf-8").read())
     for lib_id in lib_ids:
         s = copy.deepcopy(lib.get(lib_id))
-        tree.append(s)
+        old = [i for i, c in enumerate(tree) if isinstance(c, list) and c[0] == "symbol" and c[1] == s[1]]
+        if old:
+            tree[old[0]] = s
+        else:
+            tree.append(s)
     open(path, "w", encoding="utf-8").write(dump(tree) + "\n")
 
 
@@ -229,13 +242,16 @@ class Sheet:
         self.attach = []      # (net, x, y, outward dx, outward dy)
         self.used_syms = {}
         self.texts = []
+        self.wires = []       # drawn wires: (x1, y1, x2, y2)
+        self.pin_xy = []      # pins connected by drawn wires instead of a label stub
         self.n = 0
 
     def _id(self, kind):
         self.n += 1
         return uid(self.p.name, self.file, kind, self.n)
 
-    def _instance(self, lib_id, x, y, r, unit, ref, value, footprint, fields=None, hide_ref=False, value_at=None):
+    def _instance(self, lib_id, x, y, r, unit, ref, value, footprint, fields=None, hide_ref=False, value_at=None,
+                  flat=None):
         lib = self.p.lib
         self.used_syms[lib_id] = True
         sym = ["symbol", ["lib_id", Q(lib_id)], ["at", x, y, r], ["unit", unit],
@@ -260,6 +276,11 @@ class Sheet:
                 # stored angle 90 on a symbol rotated 90 displays horizontally
                 shift = 3.3 + 0.55 * len(val)
                 dx, dy, ang = shift, (-1.27 if pname == "Reference" else 1.27), 90
+            if flat and pname in ("Reference", "Value"):
+                # horizontal two-pin part in a drawn chain: reference above, value below
+                above, below = flat if isinstance(flat, tuple) else (flat, flat)
+                dx, dy, just = 0, (-above if pname == "Reference" else below), None
+                ang = 90 if r in (90, 270) else 0
             if value_at and pname == "Value":
                 dx, dy = value_at[0] - x, value_at[1] - y
                 ang = 90 if r in (90, 270) else 0
@@ -274,12 +295,15 @@ class Sheet:
                                    ["reference", Q(ref)], ["unit", unit]]]])
         self.items.append(sym)
 
-    def part(self, lib_id, prefix, at, nets, value=None, footprint=None, r=0, unit=1, ref=None, fields=None):
-        """Place a symbol. nets maps pin number or pin name to a net name ("NC" = no connect)."""
+    def part(self, lib_id, prefix, at, nets, value=None, footprint=None, r=0, unit=1, ref=None, fields=None,
+             wired=(), flat=None):
+        """Place a symbol. nets maps pin number or pin name to a net name ("NC" = no connect).
+
+        Pins listed by number in wired get no label stub: connect them with wire()."""
         lib = self.p.lib
         ref = ref or self.p.next_ref(prefix)
         x, y = at
-        self._instance(lib_id, x, y, r, unit, ref, value, footprint, fields)
+        self._instance(lib_id, x, y, r, unit, ref, value, footprint, fields, flat=flat)
         pins = lib.pins(lib_id, unit)
         seen = set()
         for pin in pins:
@@ -289,12 +313,42 @@ class Sheet:
             seen.update(k for k in (pin["num"], pin["name"]) if k in nets)
             self.p.intent[(ref, pin["num"])] = net
             dx, dy = rot(pin["x"], pin["y"], r)
+            if pin["num"] in wired:
+                self.pin_xy.append((x + dx, y + dy))
+                continue
             ox, oy = rot(-math.cos(math.radians(pin["a"])), -math.sin(math.radians(pin["a"])), r)
             self.attach.append((net, x + dx, y + dy, round(ox), round(oy)))
         extra = set(nets) - seen
         if extra:
             raise ValueError("%s %s: unknown pins %s" % (ref, lib_id, sorted(extra)))
         return ref
+
+    def wire(self, *points, net=None):
+        """Draw a wire through the points. net puts a local label on its first segment."""
+        for (x1, y1), (x2, y2) in zip(points, points[1:]):
+            self.wires.append((x1, y1, x2, y2))
+        if net:
+            x, y = points[0]
+            self.items.append(["label", Q(net), ["at", x, y, 0], effects("left bottom"),
+                               ["uuid", self._id("label")]])
+
+    def port(self, net, at, out):
+        """End a drawn wire in a global label or power symbol, pointing out = (dx, dy)."""
+        self.attach.append((net, at[0], at[1], out[0], out[1]))
+
+    def _junctions(self):
+        key = lambda x, y: (round(x, 3), round(y, 3))
+        segs = [key(a, b) + key(c, d) for a, b, c, d in self.wires]
+        ends = [key(*p) for p in self.pin_xy] + [key(a[1], a[2]) for a in self.attach]
+        for s in segs:
+            ends += [s[:2], s[2:]]
+        out = []
+        for p in sorted(set(ends)):
+            through = sum(1 for a, b, c, d in segs if p not in ((a, b), (c, d)) and
+                          min(a, c) <= p[0] <= max(a, c) and min(b, d) <= p[1] <= max(b, d))
+            if ends.count(p) + 2 * through >= 3:
+                out.append(p)
+        return out
 
     def flag(self, net, at):
         """PWR_FLAG on a net, to tell ERC the net is driven."""
@@ -340,6 +394,12 @@ class Sheet:
             else:
                 body.append(["label", Q(net), ["at", ex, ey, angle],
                              effects("right bottom" if right else "left bottom"), ["uuid", self._id("label")]])
+        for x1, y1, x2, y2 in self.wires:
+            body.append(["wire", ["pts", ["xy", x1, y1], ["xy", x2, y2]],
+                         ["stroke", ["width", 0], ["type", "default"]], ["uuid", self._id("wire")]])
+        for x, y in (self._junctions() if self.wires else ()):
+            body.append(["junction", ["at", x, y], ["diameter", 0], ["color", 0, 0, 0, 0],
+                         ["uuid", self._id("junction")]])
         libsyms = ["lib_symbols"]
         for lib_id in self.used_syms:
             s = copy.deepcopy(lib.get(lib_id))
